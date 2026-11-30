@@ -1,0 +1,12 @@
+{
+  "name": "Shadow Gym | Hunter System",
+  "short_name": "Shadow Gym",
+  "description": "Personal fitness quest tracker",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090f",
+  "theme_color": "#09090f",
+  "orientation": "portrait",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
