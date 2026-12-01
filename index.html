@@ -37,7 +37,35 @@ if(!db.historyImported){db.workouts.push(...HIST.map(s=>({...s,source:'imported'
 
 function saveSyncSettings(){syncCfg={url:document.getElementById('syncUrl').value.trim(),token:document.getElementById('syncToken').value.trim()};localStorage.setItem('shadowgymSync',JSON.stringify(syncCfg));syncStatus('Connection saved locally. Test by pushing a backup.');}
 function syncStatus(t){let e=document.getElementById('syncstatus');if(e)e.textContent=t;}
-async function cloudPush(silent=false){if(!syncCfg.url||!syncCfg.token){if(!silent)syncStatus('Enter URL and token first.');return}try{let r=await fetch(syncCfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:syncCfg.token,data:db})});let j=await r.json();if(!j.ok)throw Error(j.error||'Sync failed');syncStatus('☁ Backup synced · '+new Date().toLocaleString());}catch(e){syncStatus('Push failed: '+e.message+' · check deployment / permissions');}}
+
+async function cloudPush(silent = false) {
+  if (!syncCfg.url || !syncCfg.token) {
+    if (!silent) syncStatus('Enter URL and token first.');
+    return;
+  }
+
+  try {
+    await fetch(syncCfg.url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        token: syncCfg.token,
+        data: db
+      })
+    });
+
+    syncStatus(
+      'Backup request sent. Checking Google Sheets is required to confirm it.'
+    );
+
+  } catch (e) {
+    syncStatus('Backup request failed: ' + e.message);
+  }
+}
+
 async function cloudPull(){if(!syncCfg.url||!syncCfg.token){syncStatus('Enter URL and token first.');return}try{let r=await fetch(syncCfg.url+'?token='+encodeURIComponent(syncCfg.token));let j=await r.json();if(!j.ok)throw Error(j.error||'Pull failed');if(j.data){if(confirm('Replace this browser data with the latest Google Sheet snapshot?')){db=j.data;localStorage.setItem('shadowgymDB',JSON.stringify(db));render();syncStatus('☁ Cloud data restored · '+(j.updated||''));}}else syncStatus('Cloud sheet is empty. Push your first backup.');}catch(e){syncStatus('Pull failed: '+e.message+' · check deployment / permissions');}}
 
 function isoToday(){return new Date().toISOString().slice(0,10)} function localDate(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}function dateKey(s){let d=new Date(s);return d.toISOString().slice(0,10)}
